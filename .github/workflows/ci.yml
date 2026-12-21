@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Python syntax check
+        run: python3 -m py_compile generate_assets.py
+
+      - name: JavaScript syntax check
+        run: node --check game.js
+
+      - name: Verify required project files exist
+        run: |
+          test -f index.html
+          test -f style.css
+          test -f game.js
+          test -f README.md
+          test -d assets
+          test -f assets/pacman_0.png
+          test -f assets/ghost_red.png
+
+      - name: Basic HTML asset reference sanity check
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path('index.html').read_text(encoding='utf-8')
+          for ref in ['style.css', 'game.js']:
+              assert ref in html, ref
+          print('ok')
+          PY
