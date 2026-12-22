@@ -110,7 +110,7 @@
   function opposite(a,b){ return a.x===-b.x && a.y===-b.y; }
   function dirAngle(d){ if (d.x===1) return 0; if (d.x===-1) return Math.PI; if (d.y===1) return Math.PI/2; return -Math.PI/2; }
 
-  let pellets, powerPellets, score, best, lives, level, gameOver, paused, started, won;
+  let pellets, powerPellets, score, best, lives, level, gameOver, paused, started;
   let pac, ghosts, frightenedTimer, frightChain, pelletCount, totalPellets;
   let lastTime = 0;
   let particles = [], floatTexts = [];
@@ -148,7 +148,7 @@
     pac = {
       x: 14, y: 23, px: 14, py: 23,
       dir: { ...DIRS.left }, nextDir: { ...DIRS.left },
-      speed: 7.4, progress: 0, moving: false, alive: true
+      speed: 7.4, progress: 0, alive: true
     };
 
     ghosts = [
@@ -169,7 +169,7 @@
 
   function fullReset() {
     score = 0; lives = 3; level = 1;
-    started = false; paused = false; gameOver = false; won = false;
+    started = false; paused = false; gameOver = false;
     pendingNextLevel = false;
     makePellets();
     resetPositions();
@@ -184,7 +184,7 @@
     started = true;
     paused = false;
     gameOver = false;
-    won = false;
+
     pendingNextLevel = false;
     hideOverlay();
     setStatus('Level ' + level + ' — clear the maze!');
@@ -263,12 +263,10 @@
         pac.dir = { ...pac.nextDir };
       }
       if (!canMoveFrom(pac.x, pac.y, pac.dir, false, false)) {
-        pac.moving = false;
         pac.px = pac.x; pac.py = pac.y;
         pac.progress = 0;
         return;
       }
-      pac.moving = true;
     }
 
     pac.progress += speed * dt;
@@ -286,7 +284,6 @@
       }
       if (!canMoveFrom(pac.x, pac.y, pac.dir, false, false)) {
         pac.progress = 0;
-        pac.moving = false;
         break;
       }
     }
@@ -323,7 +320,6 @@
       maybeSpawnFruit();
       syncHud();
       if (pelletCount <= 0) {
-        won = true;
         started = false;
         paused = false;
         pendingNextLevel = true;
@@ -460,9 +456,13 @@
       g.px = g.x; g.py = g.y;
 
       // eaten reached house
-      if (g.eaten && g.x >= 13 && g.x <= 15 && g.y >= 14 && g.y <= 15) {
+      if (g.eaten && g.y === 14 && g.x >= 13 && g.x <= 15) {
         g.eaten = false; g.frightened = false; g.flash = false;
-        g.state = 'inhouse'; g.releaseTimer = 0.2; g.x = 14; g.y = 14; g.px=14; g.py=14; g.dir = DIRS.up; g.progress=0;
+        g.state = 'inhouse';
+        g.x = g.home.x; g.y = g.home.y; g.px = g.x; g.py = g.y;
+        g.dir = { ...DIRS.up }; g.nextDir = { ...DIRS.up };
+        g.releaseTimer = 0.4;
+        g.progress = 0;
         return;
       }
 
@@ -745,7 +745,7 @@
     ctx.fillRect(0,0,canvas.width,120);
 
     // ready text
-    if (!started && !gameOver && !won) {
+    if (!started && !gameOver && !pendingNextLevel) {
       ctx.fillStyle = '#ffe27a';
       ctx.font = 'bold 18px "Avenir Next", sans-serif';
       ctx.textAlign = 'center';
@@ -767,7 +767,6 @@
     // immediate response: if aligned and movable, turn now
     if (pac.progress === 0 && canMoveFrom(pac.x, pac.y, pac.nextDir, false, false)) {
       pac.dir = { ...pac.nextDir };
-      pac.moving = true;
       pac.progress = Math.max(pac.progress, 0.001);
     } else if (pac.progress > 0 && opposite(pac.nextDir, pac.dir) && canMoveFrom(pac.x, pac.y, pac.nextDir, false, false)) {
       // immediate reverse while in motion

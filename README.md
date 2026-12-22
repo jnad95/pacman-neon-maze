@@ -84,7 +84,7 @@ node --check game.js
 This repo includes a GitHub Actions workflow that deploys the static site to GitHub Pages on pushes to `main`.
 
 - Workflow: `.github/workflows/deploy-pages.yml`
-- Pages URL: _set after first successful deploy_ (see repository Pages settings / Actions output)
+- Live URL: https://jnad95.github.io/pacman-neon-maze/
 
 ## License
 
